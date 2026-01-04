@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <style>
+        .lirix-logo {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            opacity: 0.95;
+            z-index: 999;
+        }
+        .container {
+            position: relative;
+        }
+    </style>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שאלון מודל אדיג׳ס</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c2c2c;
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c2c2c;
+            color: #ffffff;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, 
+                transparent 0%, 
+                transparent 30%, 
+                rgba(183, 255, 47, 0.1) 35%, 
+                rgba(183, 255, 47, 0.1) 65%, 
+                transparent 70%, 
+                transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header h1::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #b7ff2f;
+            border-radius: 50%;
+            margin-right: 15px;
+            box-shadow: 0 0 20px rgba(183, 255, 47, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 5px solid #b7ff2f;
+            margin: 20px;
+            border-radius: 10px;
+            color: #2c2c2c;
+        }
+
+        .instructions h3 {
+            color: #2c2c2c;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .instructions ul {
+            list-style: none;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .instructions li::before {
+            content: '•';
+            color: #b7ff2f;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: 5px;
+        }
+
+        .scoring-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .scoring-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .scoring-table th {
+            background: #2c2c2c;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .scoring-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #f1f1f1;
+            color: #2c2c2c;
+        }
+
+        .scoring-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .content {
+            padding: 30px;
+            background: #ffffff;
+        }
+
+        .question-block {
+            background: white;
+            border: 2px solid #f1f1f1;
+            border-radius: 15px;
+            margin: 20px 0;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .question-block:hover {
+            border-color: #b7ff2f;
+            box-shadow: 0 5px 15px rgba(183, 255, 47, 0.1);
+        }
+
+        .question-block.completed {
+            border-color: #b7ff2f;
+            background: #fafffe;
+        }
+
+        .question-block.error {
+            border-color: #ff6b6b;
+            background: #fff8f8;
+        }
+
+        .question-number {
+            background: #2c2c2c;
+            color: #b7ff2f;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            background: #fafafa;
+            border: 2px solid #f1f1f1;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .option:hover {
+            border-color: #b7ff2f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(183, 255, 47, 0.1);
+        }
+
+        .option.selected {
+            border-color: #b7ff2f;
+            background: #fafffe;
+        }
+
+        .option-text {
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            line-height: 1.4;
+            color: #2c2c2c;
+        }
+
+        .score-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .score-btn {
+            width: 35px;
+            height: 35px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: #2c2c2c;
+        }
+
+        .score-btn:hover {
+            border-color: #b7ff2f;
+            background: #b7ff2f;
+            color: #2c2c2c;
+        }
+
+        .score-btn.selected {
+            border-color: #b7ff2f;
+            background: #b7ff2f;
+            color: #2c2c2c;
+        }
+
+        .score-btn.used {
+            border-color: #ccc;
+            background: #f5f5f5;
+            color: #999;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .validation-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .validation-message.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .validation-message.show {
+            display: block;
+        }
+
+        .calculate-btn {
+            background: #b7ff2f;
+            color: #2c2c2c;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(183, 255, 47, 0.3);
+            font-weight: 600;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(183, 255, 47, 0.4);
+            background: rgba(183, 255, 47, 0.9);
+        }
+
+        .calculate-btn:disabled {
+            background: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #f1f1f1;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            color: #2c2c2c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            font-weight: 300;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: #fafafa;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #f1f1f1;
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .score-card.highest {
+            border-color: #b7ff2f;
+            background: #fafffe;
+        }
+
+        .score-letter {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2c2c2c;
+            margin-bottom: 10px;
+        }
+
+        .score-card.highest .score-letter {
+            color: #b7ff2f;
+        }
+
+        .score-name {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c2c2c;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .print-btn {
+            background: #2c2c2c;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn {
+            background: #b7ff2f;
+            color: #2c2c2c;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(44, 44, 44, 0.3);
+            background: #1a1a1a;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(183, 255, 47, 0.4);
+            background: rgba(183, 255, 47, 0.8);
+        }
+
+        .progress-bar {
+            background: #f1f1f1;
+            border-radius: 10px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #b7ff2f, #a8f026);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .total-score {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #2c2c2c;
+        }
+
+        .total-score.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .total-score.success {
+            background: #fafffe;
+            color: #2c2c2c;
+            border: 1px solid #b7ff2f;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .instructions, .content {
+                display: none;
+            }
+            
+            .calculate-btn, .print-btn, .save-btn, .action-buttons {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>שאלון מודל אדיג׳ס</h1>
+            <p>כלי אבחון סגנון ניהול ועבודה</p>
+        </div>
+
+        <div class="instructions">
+            <h3>הנחיות למילוי השאלון:</h3>
+            <ul>
+                <li>לפניך 20 אמירות המתייחסות לדרך הפעולה שלך בעבודה</li>
+                <li>למול כל אמירה נמצאות 4 אפשרויות</li>
+                <li>עליך לשקול את מידת התאמתן לך ולסמן את הספרות 8, 4, 2 או 1 לפי מידת ההתאמה</li>
+            </ul>
+            
+            <div class="scoring-table">
+                <table>
+                    <tr>
+                        <th>הענק נקודות</th>
+                        <th>משמעות</th>
+                    </tr>
+                    <tr>
+                        <td><strong>8</strong></td>
+                        <td>לאפיון שהכי הולם אותך</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td>כאשר האפיון מתאים לפעמים</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td>כאשר האפיון מתאים במעט</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td>כאשר האפיון הכי פחות מתאים לך</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <p><strong>שים לב:</strong> בכל שורה עליך לשבץ את כל ארבעת הערכים: 8, 4, 2, ו-1. רק פעם אחת!</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content" id="questionnaire">
+            <!-- השאלות יוכנסו כאן באמצעות JavaScript -->
+        </div>
+
+        <div class="total-score" id="totalScore">
+            <h3>סכום נקודות כולל: <span id="totalPoints">0</span> / 300</h3>
+        </div>
+
+        
+        <div class="actions-row">
+            <button class="calculate-btn" id="calculateBtn" disabled>חשב תוצאות</button>
+            <img src="data:image/png;base64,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" alt="Lirix Logo" class="lirix-logo">
+        </div>
+        <style>
+            .actions-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 20px 20px 20px;
+                background: white;
+            }
+            .lirix-logo {
+                width: 120px;
+                opacity: 0.95;
+            }
+        </style>
+
+
+        <div class="results" id="results">
+            <h2>תוצאות השאלון</h2>
+            <div class="scores-grid" id="scoresGrid">
+                <!-- התוצאות יוכנסו כאן -->
+            </div>
+            
+            <div class="action-buttons">
+                <button class="print-btn" id="printBtn">🖨️ הדפס תוצאות</button>
+                <button class="print-btn save-btn" id="saveBtn">💾 שמור כ-PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        const questions = [
+            {
+                text: "מטרתי העיקרית היא:",
+                options: [
+                    { text: "להנות בחברת האנשים עמם אני עובד", category: "I" },
+                    { text: "שיהיה לי מעניין", category: "E" },
+                    { text: "להרגיש ביטחון במקום עבודתי", category: "A" },
+                    { text: "להיות במשרה עם השפעה", category: "P" }
+                ]
+            },
+            {
+                text: "אני נהנה מעבודות:",
+                options: [
+                    { text: "שאנשים מעורבים בהן", category: "I" },
+                    { text: "המאפשרות פעולה עצמאית", category: "E" },
+                    { text: "ברורות ומוגדרות", category: "A" },
+                    { text: "\"דינמיות\" -- עבודת שטח", category: "P" }
+                ]
+            },
+            {
+                text: "אני מצפה מאנשים שעובדים איתי להיות:",
+                options: [
+                    { text: "בעלי יחסי אנוש גבוהים", category: "I" },
+                    { text: "בעלי יוזמה ורעיונות", category: "E" },
+                    { text: "אחראים ויסודיים", category: "A" },
+                    { text: "יעילים ומהירים", category: "P" }
+                ]
+            },
+            {
+                text: "בעבודתי אני מצפה להשיג:",
+                options: [
+                    { text: "אווירה טובה", category: "I" },
+                    { text: "גישות חדשות או רעיונות חדשים", category: "E" },
+                    { text: "את הפתרונות הטובים ביותר", category: "A" },
+                    { text: "תוצאות מעשיות", category: "P" }
+                ]
+            },
+            {
+                text: "דרך ההתקשרות הטובה ביותר שלי היא:",
+                options: [
+                    { text: "בשיחה קבוצתית", category: "I" },
+                    { text: "בקשר ישיר אחד על אחד", category: "E" },
+                    { text: "בכתיבה", category: "A" },
+                    { text: "שיחות קצרות", category: "P" }
+                ]
+            },
+            {
+                text: "בעבודתי אני מדגיש:",
+                options: [
+                    { text: "טיפוח של אנשים", category: "I" },
+                    { text: "מטרות לעתיד", category: "E" },
+                    { text: "עמידה ביעדים", category: "A" },
+                    { text: "פתרון בעיות כאן ועכשיו", category: "P" }
+                ]
+            },
+            {
+                text: "בהתמודדות עם אתגר אני:",
+                options: [
+                    { text: "מתייעץ", category: "I" },
+                    { text: "מחפש גישות יצירתיות", category: "E" },
+                    { text: "מנתח ובוחן נתונים", category: "A" },
+                    { text: "חותר לפעולה", category: "P" }
+                ]
+            },
+            {
+                text: "אני עלול לאבד סבלנותי מול:",
+                options: [
+                    { text: "אנשים תוקפניים", category: "I" },
+                    { text: "אנשים שמרניים", category: "E" },
+                    { text: "אנשים לא ממוקדים, מתפזרים", category: "A" },
+                    { text: "אנשים איטיים ולא מקצועיים", category: "P" }
+                ]
+            },
+            {
+                text: "כאשר איני בטוח מה לעשות אני:",
+                options: [
+                    { text: "חושב על פשרה אפשרית", category: "I" },
+                    { text: "מסתמך על אינטואיציה", category: "E" },
+                    { text: "משתהה לפני שמקבל החלטה", category: "A" },
+                    { text: "חותך ומקבל החלטה", category: "P" }
+                ]
+            },
+            {
+                text: "אני משתדל להימנע מ...",
+                options: [
+                    { text: "קונפליקט עם אחרים", category: "I" },
+                    { text: "שימוש בנוסחאות", category: "E" },
+                    { text: "לא לסיים עבודה", category: "A" },
+                    { text: "דיונים ארוכים ושיחות נפש", category: "P" }
+                ]
+            },
+            {
+                text: "אני טוב במיוחד ב...",
+                options: [
+                    { text: "קשרים בינאישיים", category: "I" },
+                    { text: "חשיבה יצירתית", category: "E" },
+                    { text: "תכנון", category: "A" },
+                    { text: "פתרון בעיות בשטח", category: "P" }
+                ]
+            },
+            {
+                text: "כאשר זמן הוא גורם חשוב אני:",
+                options: [
+                    { text: "מחפש סיוע של אחרים", category: "I" },
+                    { text: "מסרב להילחץ", category: "E" },
+                    { text: "משתמש בתוכניות וסדר עדיפויות", category: "A" },
+                    { text: "מחליט ופועל במהירות", category: "P" }
+                ]
+            },
+            {
+                text: "במצבים חברתיים אני בד\"כ:",
+                options: [
+                    { text: "מקשיב ומייצר אוירה נעימה", category: "I" },
+                    { text: "עושה חיבורים בין אנשים", category: "E" },
+                    { text: "מתבונן ומנתח מה שנאמר", category: "A" },
+                    { text: "בולט, מדבר עם אחרים", category: "P" }
+                ]
+            },
+            {
+                text: "חשוב לי:",
+                options: [
+                    { text: "להיות חברותי", category: "I" },
+                    { text: "להיות חדשן", category: "E" },
+                    { text: "להיות מסודר", category: "A" },
+                    { text: "להיות יעיל", category: "P" }
+                ]
+            },
+            {
+                text: "העבודה שאני עושה מאפשרת לי:",
+                options: [
+                    { text: "להיות מקובל על ידי הקבוצה", category: "I" },
+                    { text: "להשיג את מטרותיי האישיות", category: "E" },
+                    { text: "לבנות תשתיות וכלים", category: "A" },
+                    { text: "כוח להשפיע על אחרים", category: "P" }
+                ]
+            },
+            {
+                text: "אני מסתדר טוב עם אנשים שהינם:",
+                options: [
+                    { text: "נותני אמון", category: "I" },
+                    { text: "בעלי ראש פתוח", category: "E" },
+                    { text: "שקולים ויציבים", category: "A" },
+                    { text: "בעלי מרץ ותחרותיים", category: "P" }
+                ]
+            },
+            {
+                text: "במצבי עימות אני נוטה:",
+                options: [
+                    { text: "לחפש מוצא לעימות", category: "I" },
+                    { text: "לחפש פתרונות יצירתיים", category: "E" },
+                    { text: "לנתח מה גרם למצב", category: "A" },
+                    { text: "לעמוד על העמדה שלי", category: "P" }
+                ]
+            },
+            {
+                text: "אחרים חושבים שאני:",
+                options: [
+                    { text: "תומך ועוזר", category: "I" },
+                    { text: "יצירתי ובעל דמיון", category: "E" },
+                    { text: "בעל משמעת עצמית", category: "A" },
+                    { text: "הישגי, שאפתן", category: "P" }
+                ]
+            },
+            {
+                text: "ההחלטות שלי בד\"כ:",
+                options: [
+                    { text: "רגישות לצרכי אחרים", category: "I" },
+                    { text: "כוללניות וגמישות", category: "E" },
+                    { text: "שיטתיות ומאורגנות", category: "A" },
+                    { text: "מציאותיות וישירות", category: "P" }
+                ]
+            },
+            {
+                text: "איני אוהב:",
+                options: [
+                    { text: "להיות דחוי", category: "I" },
+                    { text: "לציית ולעקוב אחרי חוקים וכללים", category: "E" },
+                    { text: "עבודה בקפיצות מנושא לנושא", category: "A" },
+                    { text: "איבוד שליטה/כיוון", category: "P" }
+                ]
+            }
+        ];
+
+        const categoryLabels = {
+            'I': 'אינטגרטיבי',
+            'E': 'יצירתי',  
+            'A': 'אנליטי',
+            'P': 'פרגמטי'
+        };
+
+        let answers = {};
+
+        function initQuestionnaire() {
+            const container = document.getElementById('questionnaire');
+            container.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionBlock = createQuestionBlock(question, index);
+                container.appendChild(questionBlock);
+            });
+            
+            updateProgress();
+        }
+
+        function createQuestionBlock(question, index) {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `question-${index}`;
+            
+            block.innerHTML = `
+                <div class="question-number">${index + 1}</div>
+                <div class="question-text">${question.text}</div>
+                <div class="options-grid">
+                    ${question.options.map((option, optIndex) => `
+                        <div class="option" data-question="${index}" data-option="${optIndex}">
+                            <div class="option-text">${option.text}</div>
+                            <div class="score-selector">
+                                <div class="score-btn" data-score="8">8</div>
+                                <div class="score-btn" data-score="4">4</div>
+                                <div class="score-btn" data-score="2">2</div>
+                                <div class="score-btn" data-score="1">1</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="validation-message" id="validation-${index}">
+                    יש לבחור את כל הערכים: 8, 4, 2, 1 פעם אחת בלבד
+                </div>
+            `;
+            
+            // הוספת event listeners
+            const scoreButtons = block.querySelectorAll('.score-btn');
+            scoreButtons.forEach(btn => {
+                btn.addEventListener('click', handleScoreSelection);
+            });
+            
+            return block;
+        }
+
+        function handleScoreSelection(event) {
+            const btn = event.target;
+            const questionIndex = parseInt(btn.closest('.option').dataset.question);
+            const optionIndex = parseInt(btn.closest('.option').dataset.option);
+            const score = parseInt(btn.dataset.score);
+            
+            // אתחול המערך אם לא קיים
+            if (!answers[questionIndex]) {
+                answers[questionIndex] = {};
+            }
+            
+            // בדיקה אם הערך כבר נבחר
+            const usedScores = Object.values(answers[questionIndex]);
+            if (usedScores.includes(score) && answers[questionIndex][optionIndex] !== score) {
+                showValidationMessage(questionIndex, 'הערך כבר נבחר באפשרות אחרת', 'error');
+                return;
+            }
+            
+            // שמירת התשובה
+            answers[questionIndex][optionIndex] = score;
+            
+            // עדכון UI
+            updateQuestionUI(questionIndex);
+            updateProgress();
+            validateQuestion(questionIndex);
+        }
+
+        function updateQuestionUI(questionIndex) {
+            const questionBlock = document.getElementById(`question-${questionIndex}`);
+            const options = questionBlock.querySelectorAll('.option');
+            
+            options.forEach((option, optIndex) => {
+                const scoreButtons = option.querySelectorAll('.score-btn');
+                const selectedScore = answers[questionIndex] && answers[questionIndex][optIndex];
+                
+                scoreButtons.forEach(btn => {
+                    const score = parseInt(btn.dataset.score);
+                    btn.classList.remove('selected', 'used');
+                    
+                    if (selectedScore === score) {
+                        btn.classList.add('selected');
+                    } else if (answers[questionIndex] && Object.values(answers[questionIndex]).includes(score)) {
+                        btn.classList.add('used');
+                    }
+                });
+            });
+        }
+
+        function validateQuestion(questionIndex) {
+            const questionAnswers = answers[questionIndex] || {};
+            const scores = Object.values(questionAnswers);
+            const requiredScores = [8, 4, 2, 1];
+            
+            const isComplete = requiredScores.every(score => scores.includes(score)) && scores.length === 4;
+            const questionBlock = document.getElementById(`question-${questionIndex}`);
+            const validationMsg = document.getElementById(`validation-${questionIndex}`);
+            
+            if (isComplete) {
+                questionBlock.classList.add('completed');
+                questionBlock.classList.remove('error');
+                validationMsg.classList.remove('show');
+            } else if (scores.length > 0) {
+                questionBlock.classList.add('error');
+                questionBlock.classList.remove('completed');
+                showValidationMessage(questionIndex, 'יש לבחור את כל הערכים: 8, 4, 2, 1 פעם אחת בלבד');
+            } else {
+                questionBlock.classList.remove('completed', 'error');
+                validationMsg.classList.remove('show');
+            }
+            
+            updateCalculateButton();
+        }
+
+        function showValidationMessage(questionIndex, message, type = 'warning') {
+            const validationMsg = document.getElementById(`validation-${questionIndex}`);
+            validationMsg.textContent = message;
+            validationMsg.classList.remove('error');
+            if (type === 'error') {
+                validationMsg.classList.add('error');
+            }
+            validationMsg.classList.add('show');
+        }
+
+        function updateProgress() {
+            const completedQuestions = Object.keys(answers).filter(qIndex => {
+                const questionAnswers = answers[qIndex] || {};
+                const scores = Object.values(questionAnswers);
+                const requiredScores = [8, 4, 2, 1];
+                return requiredScores.every(score => scores.includes(score)) && scores.length === 4;
+            }).length;
+            
+            const progress = (completedQuestions / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            
+            // עדכון סכום נקודות
+            updateTotalScore();
+        }
+
+        function updateTotalScore() {
+            let total = 0;
+            Object.values(answers).forEach(questionAnswers => {
+                Object.values(questionAnswers).forEach(score => {
+                    total += score;
+                });
+            });
+            
+            const totalElement = document.getElementById('totalPoints');
+            const totalContainer = document.getElementById('totalScore');
+            
+            totalElement.textContent = total;
+            
+            if (total === 300) {
+                totalContainer.classList.remove('error');
+                totalContainer.classList.add('success');
+            } else if (total > 0) {
+                totalContainer.classList.add('error');
+                totalContainer.classList.remove('success');
+            } else {
+                totalContainer.classList.remove('error', 'success');
+            }
+        }
+
+        function updateCalculateButton() {
+            const allComplete = questions.every((_, index) => {
+                const questionAnswers = answers[index] || {};
+                const scores = Object.values(questionAnswers);
+                const requiredScores = [8, 4, 2, 1];
+                return requiredScores.every(score => scores.includes(score)) && scores.length === 4;
+            });
+            
+            const calculateBtn = document.getElementById('calculateBtn');
+            calculateBtn.disabled = !allComplete;
+        }
+
+        function calculateResults() {
+            const scores = { I: 0, E: 0, A: 0, P: 0 };
+            
+            questions.forEach((question, qIndex) => {
+                question.options.forEach((option, oIndex) => {
+                    const score = answers[qIndex][oIndex];
+                    scores[option.category] += score;
+                });
+            });
+            
+            displayResults(scores);
+        }
+
+        function displayResults(scores) {
+            const resultsDiv = document.getElementById('results');
+            const scoresGrid = document.getElementById('scoresGrid');
+            
+            // הצגת כל הציונים ללא הדגשת הגבוה ביותר
+            scoresGrid.innerHTML = Object.entries(scores).map(([category, score]) => `
+                <div class="score-card">
+                    <div class="score-letter">${category}</div>
+                    <div class="score-name">${categoryLabels[category]}</div>
+                    <div class="score-value">${score}</div>
+                </div>
+            `).join('');
+            
+            // הוספת event listeners לכפתורים
+            document.getElementById('printBtn').addEventListener('click', printResults);
+            document.getElementById('saveBtn').addEventListener('click', saveToPDF);
+            
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // פונקציה להדפסה
+        function printResults() {
+            window.print();
+        }
+
+        // פונקציה לשמירה כ-PDF
+        async function saveToPDF() {
+            try {
+                // יצירת תוכן PDF
+                const pdfContent = generatePDFContent();
+                
+                // יצירת PDF עם jsPDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                // הגדרת הפונט לעברית
+                doc.setFont('helvetica');
+                doc.setFontSize(16);
+                
+                // כותרת
+                doc.text('שאלון מודל אדיגס - תוצאות', 105, 20, { align: 'center' });
+                
+                let yPosition = 40;
+                
+                // תוצאות
+                doc.setFontSize(14);
+                doc.text('תוצאות השאלון:', 20, yPosition);
+                yPosition += 15;
+                
+                // ציונים
+                const scores = calculateScores();
+                
+                Object.entries(scores).forEach(([category, score]) => {
+                    doc.setFontSize(12);
+                    const text = `${categoryLabels[category]} (${category}): ${score}`;
+                    doc.text(text, 20, yPosition);
+                    yPosition += 10;
+                });
+                
+                yPosition += 10;
+                
+                // פירוט תשובות
+                doc.setFontSize(12);
+                doc.text('פירוט התשובות:', 20, yPosition);
+                yPosition += 10;
+                
+                questions.forEach((question, qIndex) => {
+                    if (yPosition > 250) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    doc.setFontSize(10);
+                    doc.text(`שאלה ${qIndex + 1}: ${question.text}`, 20, yPosition);
+                    yPosition += 8;
+                    
+                    question.options.forEach((option, oIndex) => {
+                        const score = answers[qIndex][oIndex];
+                        doc.text(`• ${option.text} - ${score} נקודות`, 25, yPosition);
+                        yPosition += 6;
+                    });
+                    
+                    yPosition += 5;
+                });
+                
+                // שמירת הקובץ
+                doc.save('תוצאות-שאלון-אדיגס.pdf');
+                
+            } catch (error) {
+                alert('אירעה שגיאה בשמירת הקובץ. אנא נסה שוב.');
+                console.error('Error generating PDF:', error);
+            }
+        }
+
+        function calculateScores() {
+            const scores = { I: 0, E: 0, A: 0, P: 0 };
+            
+            questions.forEach((question, qIndex) => {
+                question.options.forEach((option, oIndex) => {
+                    const score = answers[qIndex][oIndex];
+                    scores[option.category] += score;
+                });
+            });
+            
+            return scores;
+        }
+
+        function generatePDFContent() {
+            const scores = calculateScores();
+            
+            let content = 'שאלון מודל אדיגס - תוצאות\n\n';
+            content += 'תוצאות השאלון:\n';
+            
+            Object.entries(scores).forEach(([category, score]) => {
+                content += `${categoryLabels[category]} (${category}): ${score}\n`;
+            });
+            
+            content += '\nפירוט התשובות:\n';
+            
+            questions.forEach((question, qIndex) => {
+                content += `\nשאלה ${qIndex + 1}: ${question.text}\n`;
+                question.options.forEach((option, oIndex) => {
+                    const score = answers[qIndex][oIndex];
+                    content += `• ${option.text} - ${score} נקודות\n`;
+                });
+            });
+            
+            return content;
+        }
+
+        // Event Listeners
+        document.getElementById('calculateBtn').addEventListener('click', calculateResults);
+
+        // אתחול השאלון
+        document.addEventListener('DOMContentLoaded', initQuestionnaire);
+    </script>
+</body>
+</html>
