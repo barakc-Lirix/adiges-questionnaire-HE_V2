@@ -842,32 +842,41 @@
             return block;
         }
 
-        function handleScoreSelection(event) {
-            const btn = event.target;
-            const questionIndex = parseInt(btn.closest('.option').dataset.question);
-            const optionIndex = parseInt(btn.closest('.option').dataset.option);
-            const score = parseInt(btn.dataset.score);
-            
-            // אתחול המערך אם לא קיים
-            if (!answers[questionIndex]) {
-                answers[questionIndex] = {};
-            }
-            
-            // בדיקה אם הערך כבר נבחר
-            const usedScores = Object.values(answers[questionIndex]);
-            if (usedScores.includes(score) && answers[questionIndex][optionIndex] !== score) {
-                showValidationMessage(questionIndex, 'הערך כבר נבחר באפשרות אחרת', 'error');
-                return;
-            }
-            
-            // שמירת התשובה
-            answers[questionIndex][optionIndex] = score;
-            
-            // עדכון UI
-            updateQuestionUI(questionIndex);
-            updateProgress();
-            validateQuestion(questionIndex);
-        }
+function handleScoreSelection(event) {
+    const btn = event.target;
+    const questionIndex = parseInt(btn.closest('.option').dataset.question);
+    const optionIndex = parseInt(btn.closest('.option').dataset.option);
+    const score = parseInt(btn.dataset.score);
+    
+    // אתחול המערך אם לא קיים
+    if (!answers[questionIndex]) {
+        answers[questionIndex] = {};
+    }
+    
+    // בדיקה אם לוחצים על אותו כפתור שכבר נבחר - מחיקת הבחירה
+    if (answers[questionIndex][optionIndex] === score) {
+        delete answers[questionIndex][optionIndex];
+        updateQuestionUI(questionIndex);
+        updateProgress();
+        validateQuestion(questionIndex);
+        return;
+    }
+    
+    // בדיקה אם הערך כבר נבחר באפשרות אחרת
+    const usedScores = Object.values(answers[questionIndex]);
+    if (usedScores.includes(score)) {
+        showValidationMessage(questionIndex, 'הערך כבר נבחר באפשרות אחרת', 'error');
+        return;
+    }
+    
+    // שמירת התשובה
+    answers[questionIndex][optionIndex] = score;
+    
+    // עדכון UI
+    updateQuestionUI(questionIndex);
+    updateProgress();
+    validateQuestion(questionIndex);
+}
 
         function updateQuestionUI(questionIndex) {
             const questionBlock = document.getElementById(`question-${questionIndex}`);
